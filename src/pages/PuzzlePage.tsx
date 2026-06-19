@@ -1,15 +1,26 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, Trophy, PartyPopper } from 'lucide-react';
+import { ArrowLeft, Trophy, PartyPopper, Clock, Zap } from 'lucide-react';
 import PuzzleBoard from '../components/PuzzleBoard';
 import TagUnlockPanel from '../components/TagUnlockPanel';
 import GameStatsPanel from '../components/GameStatsPanel';
 import { useGameStore } from '../store/gameStore';
-import { loadAvatarImage, loadPuzzleCompleted } from '../utils/puzzleUtils';
+import { loadAvatarImage, loadPuzzleCompleted, formatTime } from '../utils/puzzleUtils';
 
 export default function PuzzlePage() {
   const navigate = useNavigate();
-  const { avatarImage, initPuzzle, isCompleted, moves, bestScore, unlockedTags } = useGameStore();
+  const {
+    avatarImage,
+    initPuzzle,
+    isCompleted,
+    moves,
+    bestScore,
+    unlockedTags,
+    elapsedTime,
+    updateElapsedTime,
+    difficulty,
+    nickname,
+  } = useGameStore();
   const [showSuccess, setShowSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -35,6 +46,15 @@ export default function PuzzlePage() {
     }
   }, [isCompleted]);
 
+  useEffect(() => {
+    if (!isLoading && !isCompleted) {
+      const timer = setInterval(() => {
+        updateElapsedTime();
+      }, 1000);
+      return () => clearInterval(timer);
+    }
+  }, [isLoading, isCompleted, updateElapsedTime]);
+
   if (isLoading || !avatarImage) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -58,8 +78,27 @@ export default function PuzzlePage() {
           <div className="w-16" />
         </div>
 
+        {nickname && (
+          <div className="text-center mb-4">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/60 backdrop-blur-sm rounded-full text-sm text-gray-600">
+              <span className="text-primary-500 font-medium">{nickname}</span>
+              <span className="text-gray-400">的挑战</span>
+            </span>
+          </div>
+        )}
+
         <div className="flex flex-col md:flex-row gap-6 items-center md:items-start justify-center">
           <div className="flex-shrink-0">
+            <div className="flex items-center justify-between mb-3 px-1">
+              <div className="flex items-center gap-1.5 text-gray-600">
+                <Clock className="w-4 h-4" />
+                <span className="text-sm font-medium">{formatTime(elapsedTime)}</span>
+              </div>
+              <div className="flex items-center gap-1.5 text-lavender-500">
+                <Zap className="w-4 h-4" />
+                <span className="text-sm font-medium">{difficulty}模式</span>
+              </div>
+            </div>
             <PuzzleBoard size={280} />
           </div>
 
@@ -86,14 +125,28 @@ export default function PuzzlePage() {
             <h2 className="text-2xl font-bold gradient-text font-display mb-2">
               拼图完成！
             </h2>
-            <p className="text-gray-500 mb-6">
-              太棒了！你用了 <span className="font-bold text-primary-500">{moves}</span> 步完成拼图
-              {bestScore === moves && (
-                <span className="block text-amber-500 text-sm mt-1">
-                  🎉 新纪录！
-                </span>
-              )}
+            <p className="text-gray-500 mb-2">
+              太棒了{nickname ? `，${nickname}` : ''}！
             </p>
+            <div className="flex items-center justify-center gap-6 mb-6 text-sm">
+              <div className="text-center">
+                <p className="text-2xl font-bold text-primary-500">{moves}</p>
+                <p className="text-gray-400">步数</p>
+              </div>
+              <div className="text-center">
+                <p className="text-2xl font-bold text-mint-500">{formatTime(elapsedTime)}</p>
+                <p className="text-gray-400">用时</p>
+              </div>
+              <div className="text-center">
+                <p className="text-2xl font-bold text-lavender-500">{difficulty}</p>
+                <p className="text-gray-400">难度</p>
+              </div>
+            </div>
+            {bestScore === moves && (
+              <p className="text-amber-500 text-sm font-medium mb-4">
+                🎉 新纪录！
+              </p>
+            )}
 
             <div className="flex flex-wrap justify-center gap-2 mb-6">
               {unlockedTags.map((tag, i) => (
@@ -108,11 +161,11 @@ export default function PuzzlePage() {
             </div>
 
             <button
-              onClick={() => navigate('/result')}
-              className="w-full py-4 px-6 bg-gradient-to-r from-primary-500 to-primary-600 text-white rounded-2xl font-bold text-lg shadow-lg shadow-primary-500/30 btn-bounce flex items-center justify-center gap-2"
+              onClick={() => navigate('/loading')}
+              className="w-full py-4 px-6 bg-gradient-to-r from-primary-500 to-lavender-500 text-white rounded-2xl font-bold text-lg shadow-lg shadow-primary-500/30 btn-bounce flex items-center justify-center gap-2"
             >
               <PartyPopper className="w-5 h-5" />
-              <span>进入测评</span>
+              <span>开始 AI 测评</span>
             </button>
           </div>
         </div>

@@ -1,23 +1,55 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, ArrowRight } from 'lucide-react';
+import { Sparkles, ArrowRight, User } from 'lucide-react';
 import AvatarUpload from '../components/AvatarUpload';
 import { useGameStore } from '../store/gameStore';
 
 export default function UploadPage() {
   const navigate = useNavigate();
-  const { setAvatar, avatarImage } = useGameStore();
+  const { setAvatar, avatarImage, nickname, setNickname, clearPuzzleProgress } = useGameStore();
   const [image, setImage] = useState<string | null>(avatarImage);
+  const [nameInput, setNameInput] = useState(nickname);
+  const [nameError, setNameError] = useState('');
+
+  useEffect(() => {
+    clearPuzzleProgress();
+  }, [clearPuzzleProgress]);
 
   const handleUpload = (src: string) => {
     setImage(src);
     setAvatar(src);
   };
 
-  const handleStart = () => {
-    if (image) {
-      navigate('/puzzle');
+  const validateName = (name: string): boolean => {
+    if (name.length < 2) {
+      setNameError('昵称至少需要 2 个字符');
+      return false;
     }
+    if (name.length > 12) {
+      setNameError('昵称不能超过 12 个字符');
+      return false;
+    }
+    setNameError('');
+    return true;
+  };
+
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setNameInput(value);
+    if (value) {
+      validateName(value);
+    } else {
+      setNameError('');
+    }
+  };
+
+  const canStart = image && nameInput.length >= 2 && nameInput.length <= 12;
+
+  const handleStart = () => {
+    if (!canStart) return;
+    
+    setNickname(nameInput);
+    navigate('/puzzle');
   };
 
   return (
@@ -41,7 +73,35 @@ export default function UploadPage() {
         <div className="bg-white/50 backdrop-blur-sm rounded-3xl p-6 shadow-xl">
           <AvatarUpload onUpload={handleUpload} currentImage={image} />
 
-          <div className="mt-6 space-y-3">
+          <div className="mt-5">
+            <label className="flex items-center gap-2 text-gray-700 font-medium text-sm mb-2">
+              <User className="w-4 h-4 text-primary-500" />
+              <span>你的昵称</span>
+              <span className="text-red-400">*</span>
+            </label>
+            <div className="relative">
+              <input
+                type="text"
+                value={nameInput}
+                onChange={handleNameChange}
+                placeholder="请输入 2-12 个字符的昵称"
+                maxLength={12}
+                className={`w-full px-4 py-3 rounded-xl border-2 bg-white/80 backdrop-blur-sm text-gray-800 placeholder-gray-400 focus:outline-none transition-all ${
+                  nameError
+                    ? 'border-red-300 focus:border-red-400'
+                    : 'border-gray-200 focus:border-primary-400'
+                }`}
+              />
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-400">
+                {nameInput.length}/12
+              </span>
+            </div>
+            {nameError && (
+              <p className="mt-1.5 text-xs text-red-500">{nameError}</p>
+            )}
+          </div>
+
+          <div className="mt-5 space-y-3">
             <div className="flex items-start gap-3 p-3 bg-cream-50 rounded-xl">
               <span className="text-xl">🎯</span>
               <div>
@@ -64,9 +124,9 @@ export default function UploadPage() {
 
           <button
             onClick={handleStart}
-            disabled={!image}
-            className={`w-full mt-6 py-4 px-6 rounded-2xl font-bold text-lg transition-all btn-bounce flex items-center justify-center gap-2 ${
-              image
+            disabled={!canStart}
+            className={`w-full mt-5 py-4 px-6 rounded-2xl font-bold text-lg transition-all btn-bounce flex items-center justify-center gap-2 ${
+              canStart
                 ? 'bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-lg shadow-primary-500/30'
                 : 'bg-gray-200 text-gray-400 cursor-not-allowed'
             }`}
