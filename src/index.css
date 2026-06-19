@@ -1,0 +1,120 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Nunito', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  background: linear-gradient(135deg, #FFF7ED 0%, #FEF3C7 50%, #FCE7F3 100%);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.puzzle-piece {
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+  cursor: pointer;
+}
+
+.puzzle-piece:hover {
+  transform: scale(1.03);
+  z-index: 10;
+}
+
+.puzzle-piece.selected {
+  box-shadow: 0 0 0 4px #FF8C42, 0 0 20px rgba(255, 140, 66, 0.6);
+  transform: scale(1.05);
+  z-index: 20;
+}
+
+.puzzle-piece.correct {
+  box-shadow: 0 0 0 2px #4ECDC4;
+}
+
+.tag-unlock {
+  animation: tagBounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards;
+}
+
+@keyframes tagBounceIn {
+  0% {
+    transform: scale(0) rotate(-10deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.1) rotate(3deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  animation: confettiFall 3s ease-out forwards;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-100vh) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+.peek-overlay {
+  animation: peekFade 0.3s ease-in-out;
+}
+
+@keyframes peekFade {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.btn-bounce:active {
+  transform: scale(0.95);
+}
+
+.btn-bounce {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-bounce:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(255, 140, 66, 0.3);
+}
+
+.upload-zone {
+  transition: all 0.3s ease;
+}
+
+.upload-zone.dragging {
+  border-color: #FF8C42;
+  background-color: rgba(255, 140, 66, 0.1);
+  transform: scale(1.02);
+}
+
+.glow-effect {
+  box-shadow: 0 0 30px rgba(255, 140, 66, 0.3);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #FF8C42 0%, #F472B6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
